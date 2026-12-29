@@ -17,6 +17,8 @@ def local_time(seconds):
 def windows(result):
     """Keep the Codex bucket separate from other products and credit details."""
     buckets = result.get("rateLimitsByLimitId")
+    if buckets is not None and not isinstance(buckets, dict):
+        return []
     limits = buckets.get("codex") if buckets else result.get("rateLimits")
     if not isinstance(limits, dict) or limits.get("limitId") not in (None, "codex"):
         return []
@@ -37,6 +39,19 @@ def windows(result):
             "scheduledRefresh": local_time(reset) if type(reset) is int and reset > 0 else None,
         })
     return rows
+
+
+def stop_server(process):
+    # Closing stdin lets the app server exit, including through an npm shim.
+    # A stalled server may never read EOF, so give it a short grace period.
+    try:
+        process.stdin.close()
+    except OSError:
+        pass
+    try:
+        process.wait(timeout=4)
+    except subprocess.TimeoutExpired:
+        process.kill()
 
 
 def read_usage():
@@ -64,8 +79,7 @@ def read_usage():
                     break
             raise RuntimeError("Codex usage unavailable")
 
-        # Closing stdin also lets a CLI launched through a Windows shim exit.
-        timeout = threading.Timer(20, process.stdin.close)
+        timeout = threading.Timer(20, stop_server, args=(process,))
         timeout.start()
         try:
             request(1, "initialize", {"clientInfo": {
@@ -75,11 +89,8 @@ def read_usage():
             return windows(request(2, "account/rateLimits/read", {}))
         finally:
             timeout.cancel()
-            process.stdin.close()
-            try:
-                process.wait(timeout=4)
-            except subprocess.TimeoutExpired:
-                process.kill()
+            timeout.join()
+            stop_server(process)
 
 
 if __name__ == "__main__":

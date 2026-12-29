@@ -31,6 +31,15 @@ class UsageTests(unittest.TestCase):
             self.assertEqual(usage.windows({"rateLimits": {"primary": {"usedPercent": value}}}), [])
         self.assertEqual(usage.windows({"rateLimitsByLimitId": {"other": {"primary": {"usedPercent": 0}}}}), [])
         self.assertEqual(usage.windows({"rateLimits": {"limitId": "other", "primary": {"usedPercent": 0}}}), [])
+        self.assertEqual(usage.windows({"rateLimitsByLimitId": ["unexpected"]}), [])
+
+    def test_server_timeout_closes_only_the_child_we_started(self):
+        process = MagicMock()
+        process.wait.side_effect = usage.subprocess.TimeoutExpired("codex app-server", 4)
+        usage.stop_server(process)
+        process.stdin.close.assert_called_once()
+        process.wait.assert_called_once_with(timeout=4)
+        process.kill.assert_called_once()
 
     @patch("scripts.usage.shutil.which", return_value=None)
     def test_no_cli(self, _):
@@ -44,11 +53,13 @@ class UsageTests(unittest.TestCase):
         process.stdin = MagicMock()
         process.stdout = io.BytesIO(
             b'{"id":1,"result":{}}\n{"method":"notice"}\n'
+            b'{"id":2,"method":"server/request","params":{"ignore":"private"}}\n'
             b'{"id":2,"result":{"rateLimits":{"primary":{"usedPercent":17}}}}\n'
         )
         self.assertEqual(usage.read_usage()[0]["remainingPercent"], 83)
         methods = [json.loads(call.args[0])["method"] for call in process.stdin.write.call_args_list]
         self.assertEqual(methods, ["initialize", "initialized", "account/rateLimits/read"])
+        process.kill.assert_not_called()
 
     @patch("scripts.usage.shutil.which", return_value="codex")
     @patch("scripts.usage.subprocess.Popen")
