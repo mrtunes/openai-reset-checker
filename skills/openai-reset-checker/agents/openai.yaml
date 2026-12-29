@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenAI Reset Checker"
+  short_description: "Check Tibo's Codex reset announcements and live usage"
+  default_prompt: "Use $openai-reset-checker to check whether today's extra Codex reset happened yet and what Tibo announced."

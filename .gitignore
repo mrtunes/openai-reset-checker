@@ -1,0 +1,12 @@
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+node_modules/
+.agents/
+.claude/
+.codex/
+skills-lock.json
