@@ -4,9 +4,17 @@
 
 Ask your coding assistant in plain English. This community skill checks [Thibault Sottiaux’s announcements](https://x.com/thsottiaux/with_replies), looks for a follow-up, and reports what your own Codex account can confirm. Times use your local timezone.
 
+## Install
+
+```sh
+npx skills add mrtunes/openai-reset-checker --skill openai-reset-checker
+```
+
+Choose your coding agent when prompted. To try it from a local checkout, replace `mrtunes/openai-reset-checker` with `.`.
+
 ## Try it
 
-From a local checkout, run `npx skills add . --skill openai-reset-checker`. Start a new chat in your agent and ask one of these questions.
+Start a new chat and ask one of these questions.
 
 - Has the OpenAI reset happened yet?
 - Tibo said tomorrow. What day does that mean here?
