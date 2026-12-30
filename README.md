@@ -14,7 +14,7 @@ Choose your coding agent when prompted. To try it from a local checkout, replace
 
 ## Try it
 
-Start a new chat and ask one of these questions.
+Start a new chat and enter `$openai-reset-checker` for a live check. The answer includes the latest verifiable Tibo or OpenAI update with a source and a separate account reading when available. You can also ask in plain English.
 
 - Has the OpenAI reset happened yet?
 - Tibo said tomorrow. What day does that mean here?
